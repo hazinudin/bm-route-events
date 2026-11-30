@@ -197,6 +197,7 @@ class RouteRNIValidation(RouteSegmentEventsValidation):
             self._prev_sem_data = self._repo.get_by_linkid(
                 self._route,
                 year=self._survey_year,
+                semester=1,
                 raise_if_table_does_not_exists=True,
             )
             

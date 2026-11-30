@@ -41,14 +41,18 @@ class RouteRNIRepo(object):
         table = "{0}_{1}_{2}"
         query = "select {0} from {1} where linkid = '{2}'"
 
-        if self._inspect.has_table(table.format(self.table, 2, year)):
-            semester = 2
-        elif self._inspect.has_table(table.format(self.table, 1, year)):
-            semester = 1
-        elif raise_if_table_does_not_exists:
+        if semester == "latest":
+            if self._inspect.has_table(table.format(self.table, 2, year)):
+                semester = 2
+            elif self._inspect.has_table(table.format(self.table, 1, year)):
+                semester = 1
+            elif raise_if_table_does_not_exists:
+                raise Exception(f"Table {table.format(self.table, semester, year)} does not exists.")
+        elif (
+            not self._inspect.has_table(table.format(self.table, semester, year))
+            and raise_if_table_does_not_exists
+        ):
             raise Exception(f"Table {table.format(self.table, semester, year)} does not exists.")
-        else:
-            None
         
         df = pl.read_database(
                 query.format(
