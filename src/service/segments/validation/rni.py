@@ -10,6 +10,13 @@ from pydantic import ValidationError
 
 PARTIAL_UPDATE_KEYWORDS = 'partial_update'
 
+PARTIAL_UPDATE_FILTER = (
+    pl.col('^.+IL_IVR$')
+      .str.strip_chars()
+      .str.to_lowercase()
+      .eq(PARTIAL_UPDATE_KEYWORDS)
+)
+
 
 class RouteRNIValidation(RouteSegmentEventsValidation):
     """
@@ -48,7 +55,7 @@ class RouteRNIValidation(RouteSegmentEventsValidation):
                 linkid_col=linkid_col,
                 ignore_review=ignore_review,
                 data_year=survey_year,
-                filter=pl.col('^.+IL_IVR$').eq(PARTIAL_UPDATE_KEYWORDS)
+                filter=PARTIAL_UPDATE_FILTER
             )
 
             obj = cls(
@@ -87,7 +94,7 @@ class RouteRNIValidation(RouteSegmentEventsValidation):
                     linkid_col=linkid_col,
                     ignore_review=True,
                     data_year=survey_year,
-                    filter=pl.col('^.+IL_IVR$').eq(PARTIAL_UPDATE_KEYWORDS)
+                    filter=PARTIAL_UPDATE_FILTER
                 )
                 
                 obj = cls(
