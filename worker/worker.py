@@ -86,7 +86,9 @@ class TriggerMessage(BaseModel):
     year: int
     semester: Literal[1, 2]
     routes: list[str] | None = None
-    full_refresh: bool = False
+    # Downstream treats full_refresh as a destructive rebuild of the final table.
+    # Literal[False] makes a true value impossible, not merely unlikely.
+    full_refresh: Literal[False] = False
     emitted_at: datetime
 
 
@@ -212,7 +214,7 @@ class ValidationWorker:
         return
 
     def publish_verified_trigger(
-        self, job_id: str, data_type: str, payload: PayloadSMD, validate: bool
+        self, job_id: str, data_type: str, payload: PayloadSMD
     ):
         """
         Publish a verified trigger message to the validation.events topic exchange.
@@ -225,7 +227,7 @@ class ValidationWorker:
                 year=payload.year,
                 semester=payload.semester if payload.semester is not None else 1,
                 routes=payload.routes,
-                full_refresh=not validate,
+                full_refresh=False,
                 emitted_at=datetime.now(),
             )
             self._rmq_channel.basic_publish(
@@ -344,9 +346,7 @@ class ValidationWorker:
                         event_data = json.loads(event)
                         status = event_data.get("payload", {}).get("result", {}).get("status")
                         if status == "verified" and WRITE_VERIFIED_DATA:
-                            self.publish_verified_trigger(
-                                job_id, data_type, payload, validate
-                            )
+                            self.publish_verified_trigger(job_id, data_type, payload)
                     except Exception as e:
                         worker_logger.error(
                             f"failed to process verified trigger for {job_id}: {e}"
