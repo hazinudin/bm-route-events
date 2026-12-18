@@ -5,11 +5,14 @@ FROM python:3.11-slim
 WORKDIR /app
 
 COPY ../wheels ./wheels
-RUN pip install ./wheels/*.whl
+# --no-deps: all dependencies are pinned in requirements.txt below. Without this,
+# transitive `polars` requirements re-install the AVX-only wheel alongside
+# polars-lts-cpu, overwriting the CPU-compatible build.
+RUN pip install --no-deps ./wheels/*.whl
 
 COPY ../requirements.txt .
 RUN grep -v '^\.\.\/bm-lrs\/lrs-client' requirements.txt > requirements_docker.txt && \
-    pip install -r requirements_docker.txt && \
+    pip install --no-deps -r requirements_docker.txt && \
     rm requirements_docker.txt
 
 COPY ../src ./src
